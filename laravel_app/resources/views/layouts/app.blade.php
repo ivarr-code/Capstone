@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="{{ asset('assets/css/style.css?v=wb15') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/style.css?v=wb16') }}">
 
   <!-- Third-Party Libraries (Chart.js + SheetJS with Cell Styling) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -174,13 +174,13 @@
   <!-- Toast Pop-up Container -->
   <div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
 
-  <!-- JavaScript Modules in Order (Cache Busting ?v=wb15) -->
-  <script src="{{ asset('core/api.js?v=wb15') }}"></script>
-  <script src="{{ asset('core/main.js?v=wb15') }}"></script>
-  <script src="{{ asset('features/notif.js?v=wb15') }}"></script>
-  <script src="{{ asset('features/catalog.js?v=wb15') }}"></script>
-  <script src="{{ asset('features/urgent_flow.js?v=wb15') }}"></script>
-  <script src="{{ asset('features/dynamic_excel.js?v=wb15') }}"></script>
-  <script src="{{ asset('features/sikat_app.js?v=wb15') }}"></script>
+  <!-- JavaScript Modules in Order (Cache Busting ?v=wb16) -->
+  <script src="{{ asset('core/api.js?v=wb16') }}"></script>
+  <script src="{{ asset('core/main.js?v=wb16') }}"></script>
+  <script src="{{ asset('features/notif.js?v=wb16') }}"></script>
+  <script src="{{ asset('features/catalog.js?v=wb16') }}"></script>
+  <script src="{{ asset('features/urgent_flow.js?v=wb16') }}"></script>
+  <script src="{{ asset('features/dynamic_excel.js?v=wb16') }}"></script>
+  <script src="{{ asset('features/sikat_app.js?v=wb16') }}"></script>
 </body>
 </html>

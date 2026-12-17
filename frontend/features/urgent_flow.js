@@ -759,7 +759,7 @@ window.resolveFloorMapSlotCode = function (light) {
     const m = String(light.rack).match(/Rak\s*([ABC])\s*[-–]?\s*(?:Tingkat\s*)?([12])/i);
     if (m) return `${m[1].toUpperCase()}${m[2]}`;
   }
-  const hwFallback = { 5: 'A1', 6: 'A2', 7: 'B1', 8: 'B2', 9: 'C1' };
+  const hwFallback = { 5: 'A1', 6: 'A2', 7: 'B2', 8: 'C1', 9: 'C2' };
   const lampNum = light && (light.lamp_number || light.slot);
   return hwFallback[parseInt(lampNum, 10)] || 'A1';
 };
@@ -957,7 +957,7 @@ window.testQuickSlot = async function (slotCode) {
     sc_start: '1',
     sc_end: '10000',
     aktif: true,
-    hw_rack: ({ A1: 5, A2: 6, B1: 7, B2: 8, C1: 9, C2: 5 })[cleanCode] || 5
+    hw_rack: ({ A1: 5, A2: 6, B1: 7, B2: 7, C1: 8, C2: 9 })[cleanCode] || 5
   };
 
   if (cfg.aktif === false) {
@@ -1003,7 +1003,7 @@ window.testQuickSlot = async function (slotCode) {
 
 // Alias kompatibilitas untuk uji cepat nomor hardware rak (5..9)
 window.testQuickRack = async function (rackNum) {
-  const mapNumToSlot = { 5: 'A1', 6: 'A2', 7: 'B1', 8: 'B2', 9: 'C1' };
+  const mapNumToSlot = { 5: 'A1', 6: 'A2', 7: 'B2', 8: 'C1', 9: 'C2' };
   const targetSlot = mapNumToSlot[parseInt(rackNum, 10)] || 'A1';
   await window.testQuickSlot(targetSlot);
 };

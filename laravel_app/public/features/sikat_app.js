@@ -1640,17 +1640,30 @@ const DEFAULT_RAK_MAKET = [
   { id: 'A-1', rak: 'Rak A', tingkat: 1, sc_start: '1',      sc_end: '10000',  aktif: true, hw_rack: 5 },
   { id: 'A-2', rak: 'Rak A', tingkat: 2, sc_start: '10001',  sc_end: '50000',  aktif: true, hw_rack: 6 },
   { id: 'B-1', rak: 'Rak B', tingkat: 1, sc_start: '50001',  sc_end: '200000', aktif: true, hw_rack: 7 },
-  { id: 'B-2', rak: 'Rak B', tingkat: 2, sc_start: '200001', sc_end: '500000', aktif: true, hw_rack: 8 },
-  { id: 'C-1', rak: 'Rak C', tingkat: 1, sc_start: '500001', sc_end: '850000', aktif: true, hw_rack: 9 },
-  { id: 'C-2', rak: 'Rak C', tingkat: 2, sc_start: '850001', sc_end: '999999', aktif: true, hw_rack: 5 }
+  { id: 'B-2', rak: 'Rak B', tingkat: 2, sc_start: '200001', sc_end: '500000', aktif: true, hw_rack: 7 },
+  { id: 'C-1', rak: 'Rak C', tingkat: 1, sc_start: '500001', sc_end: '850000', aktif: true, hw_rack: 8 },
+  { id: 'C-2', rak: 'Rak C', tingkat: 2, sc_start: '850001', sc_end: '999999', aktif: true, hw_rack: 9 }
 ];
+
+const CANONICAL_HW_RACK_MAP = {
+  'A-1': 5,
+  'A-2': 6,
+  'B-1': 7,
+  'B-2': 7,
+  'C-1': 8,
+  'C-2': 9
+};
 
 window.getRakMaketConfig = function () {
   try {
     const raw = localStorage.getItem(RAK_MAKET_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length === 6) return parsed;
+      if (Array.isArray(parsed) && parsed.length === 6) {
+        return parsed.map(s => Object.assign({}, s, {
+          hw_rack: CANONICAL_HW_RACK_MAP[s.id] !== undefined ? CANONICAL_HW_RACK_MAP[s.id] : (s.hw_rack || 5)
+        }));
+      }
     }
   } catch (e) {}
   const seeded = DEFAULT_RAK_MAKET.map(s => Object.assign({}, s));

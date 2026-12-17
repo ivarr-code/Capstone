@@ -566,11 +566,41 @@ def _handle_cloud_relay_message(raw_msg):
         if len(PROCESSED_TX_CODES) > 500:
             PROCESSED_TX_CODES.clear()
 
-        coord = parse_binloc_coordinate(binloc)
-        lamp_num = coord["lamp_number"]
-        led_idx = coord["led_index"]
-        gpio_val = coord["gpio_pin"]
-        buzzer_val = coord["buzzer_pin"]
+        slot_param = payload.get("slot") or payload.get("lamp") or payload.get("lampNumber")
+        if slot_param is not None:
+            try:
+                s_num = int(slot_param)
+                lamp_num = s_num if s_num in (5, 6, 7, 8, 9) else (5 + ((s_num - 1) % 5))
+                hw = RACK_HARDWARE[lamp_num]
+                led_idx = lamp_num - 1
+                gpio_val = hw["led_pin"]
+                buzzer_val = hw["buzzer_pin"]
+                coord = {
+                    "zone": f"Gudang Utama - Rak {lamp_num:02d}",
+                    "rack": payload.get("rakMaketLabel") or f"Rak {lamp_num:02d}",
+                    "level": "Level 1",
+                    "slot": f"Slot {lamp_num:02d}",
+                    "led_index": led_idx,
+                    "lamp_number": lamp_num,
+                    "gpio_pin": gpio_val,
+                    "led_gpio": gpio_val,
+                    "buzzer_pin": buzzer_val,
+                    "buzzer_gpio": buzzer_val,
+                    "audio_pattern": "titt-titt-titt (1200ms non-blocking cycle)",
+                    "raw": binloc
+                }
+            except Exception:
+                coord = parse_binloc_coordinate(binloc)
+                lamp_num = coord["lamp_number"]
+                led_idx = coord["led_index"]
+                gpio_val = coord["gpio_pin"]
+                buzzer_val = coord["buzzer_pin"]
+        else:
+            coord = parse_binloc_coordinate(binloc)
+            lamp_num = coord["lamp_number"]
+            led_idx = coord["led_index"]
+            gpio_val = coord["gpio_pin"]
+            buzzer_val = coord["buzzer_pin"]
 
         color_info = PALETTE[0]
 
