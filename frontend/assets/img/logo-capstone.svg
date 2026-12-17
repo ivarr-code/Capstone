@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="capstoneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="24" fill="url(#capstoneGrad)" />
+  <path d="M60 22 L98 42 L60 62 L22 42 Z" fill="#ffffff" opacity="0.95" />
+  <path d="M22 46 L60 66 L60 98 L22 78 Z" fill="#e0f2fe" opacity="0.85" />
+  <path d="M98 46 L60 66 L60 98 L98 78 Z" fill="#bae6fd" opacity="0.95" />
+  <circle cx="60" cy="52" r="7" fill="#f59e0b" />
+</svg>
+

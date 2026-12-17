@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Monitoring Pengeluaran Material Emergency · UP Paiton</title>
+
+  <!-- EARLY THEME & AUTH ANTI-FLICKER INITIALIZATION SCRIPT -->
+  <script>
+    (function() {
+      try {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+      try {
+        if (sessionStorage.getItem('capstone_auth_session')) {
+          document.documentElement.classList.add('auth-authenticated');
+        } else {
+          document.documentElement.classList.add('auth-locked');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('auth-locked');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts & FontAwesome 6 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="assets/css/style.css?v=wb15">
+
+  <!-- Third-Party Libraries (Chart.js + SheetJS with Cell Styling) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+</head>
+<body class="sikat-body">
+
+  <!-- Full-Screen Login Hak Akses Overlay (PLN Nusantara Power UP Paiton) -->
+  <div id="auth-login-overlay" class="auth-login-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-login-title">
+    <div class="auth-login-card">
+      <div class="auth-brand-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="#facc15" stroke="#facc15" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="auth-instansi">PLN NUSANTARA POWER &middot; UP PAITON</div>
+      <h2 id="auth-login-title" class="auth-title">Sistem Monitoring Pengeluaran<br>Material Emergency</h2>
+      <div class="auth-accent-bar" aria-hidden="true"></div>
+
+      <form id="auth-login-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="auth-username" class="auth-label">Username</label>
+          <input type="text" id="auth-username" name="username" class="auth-input" autocomplete="username" autofocus required>
+        </div>
+        <div class="auth-field">
+          <label for="auth-password" class="auth-label">Kata Sandi</label>
+          <input type="password" id="auth-password" name="password" class="auth-input" autocomplete="current-password" required>
+        </div>
+        <div id="auth-login-error" class="auth-error-alert" role="alert" style="display: none;">
+          Username atau kata sandi salah.
+        </div>
+        <button type="submit" id="auth-login-submit" class="auth-submit-btn">Masuk</button>
+      </form>
+
+      <div class="auth-footer">PLN Nusantara Power UP Paiton &middot; Tim SIKAT</div>
+      <details class="auth-demo-toggle">
+        <summary><i class="fa-solid fa-circle-info"></i> Info Akun Uji Coba</summary>
+        <div class="auth-demo-box">
+          <strong>Inventori Kontrol &amp; Gudang:</strong> <code>ikg</code> / <code>admin</code><br>
+          <strong>Rendal:</strong> <code>rendal</code><br>
+          <strong>User Bidang:</strong> <code>mesin1</code>, <code>mesin2</code>, <code>kontrol</code>, <code>listrik</code><br>
+          <em>Kata sandi default seluruh akun: <code>admin123</code></em>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sikat-backdrop" class="sikat-backdrop" onclick="window.toggleMobileSidebar(false)"></div>
+
+  <!-- ======================================================================
+       APP SHELL: SIDEBAR KIRI 7 MENU + TOPBAR BERSIH + 7 HALAMAN
+       ====================================================================== -->
+  <div class="sikat-shell">
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sikat-sidebar" class="sikat-sidebar" aria-label="Navigasi Utama">
+      <div class="sikat-sidebar-brand" onclick="window.navigateToDefaultView()" title="Beranda">
+        <div class="sikat-brand-bolt" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="#ffd23f" stroke="#ffd23f" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sikat-brand-name">PLN Nusantara Power</div>
+          <div class="sikat-brand-unit">UP Paiton</div>
+        </div>
+      </div>
+
+      <nav class="sikat-nav-scroll">
+        <!-- MENU UTAMA -->
+        <div class="sikat-nav-group" data-group="utama">
+          <div class="sikat-nav-group-label">MENU UTAMA</div>
+
+          <button type="button" class="sikat-nav-item" id="nav-formulir" data-view="view-formulir" data-title="Formulir Pengambilan" data-roles="ikg,user">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Formulir Pengambilan</span>
+            </span>
+          </button>
+
+          <button type="button" class="sikat-nav-item" id="nav-dashboard" data-view="view-dashboard" data-title="Dashboard" data-roles="ikg">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
+              <span>Dashboard</span>
+            </span>
+          </button>
+
+          <button type="button" class="sikat-nav-item" id="nav-tanpa-ir" data-view="view-tanpa-ir" data-title="Pengeluaran Tanpa IR" data-roles="ikg,rendal">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+              <span>Pengeluaran Tanpa IR</span>
+            </span>
+            <span id="badge-tanpa-ir" class="sikat-nav-badge sikat-nav-badge--red" style="display: none;">0</span>
+          </button>
+
+          <button type="button" class="sikat-nav-item" id="nav-rop" data-view="view-rop" data-title="ROP (Re Order Point)" data-roles="ikg,rendal">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <span>ROP (Re Order Point)</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- ADMINISTRASI -->
+        <div class="sikat-nav-group" data-group="administrasi">
+          <div class="sikat-nav-group-label">ADMINISTRASI</div>
+
+          <button type="button" class="sikat-nav-item" id="nav-admin-ir" data-view="view-admin-ir" data-title="Administrasi IR" data-roles="ikg">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v14l-3-2-2 2-2-2-2 2-2-2-3 2V6a2 2 0 012-2z"/></svg>
+              <span>Administrasi IR</span>
+            </span>
+            <span id="badge-admin-ir" class="sikat-nav-badge sikat-nav-badge--amber" style="display: none;">0</span>
+          </button>
+
+          <button type="button" class="sikat-nav-item" id="nav-history" data-view="view-history" data-title="Riwayat Pengeluaran" data-roles="ikg,rendal,user">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3M3 12a9 9 0 1018 0 9 9 0 00-18 0"/></svg>
+              <span id="nav-history-label">Riwayat Pengeluaran</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- PENGATURAN -->
+        <div class="sikat-nav-group" data-group="pengaturan">
+          <div class="sikat-nav-group-label">PENGATURAN</div>
+
+          <button type="button" class="sikat-nav-item" id="nav-rak-maket" data-view="view-rak-maket" data-title="Rak Maket" data-roles="ikg">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M6 4v16M18 4v16"/></svg>
+              <span>Rak Maket</span>
+            </span>
+          </button>
+
+          <button type="button" class="sikat-nav-item" id="nav-akun" data-view="view-akun" data-title="Manajemen Akun" data-roles="ikg">
+            <span class="sikat-nav-left">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5-4M9 20H2v-2a4 4 0 015-4m6-4a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Manajemen Akun</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Footer Sidebar Bawah: Profil Akun Login + Logout -->
+      <div class="sikat-profile-footer">
+        <div class="sikat-avatar" id="sidebar-avatar">A</div>
+        <div class="sikat-profile-meta">
+          <div class="sikat-profile-name" id="sidebar-user-name">Admin Inventori</div>
+          <div class="sikat-profile-role" id="sidebar-user-role">Inventori Kontrol &amp; Gudang</div>
+        </div>
+        <button id="btn-logout-auth" type="button" class="sikat-logout-btn" onclick="window.handleAppLogout()" title="Keluar" aria-label="Keluar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Main Column -->
+    <div class="sikat-main-col">
+
+      <!-- Clean Topbar (TANPA kolom input 'Cari stock code...') -->
+      <header class="sikat-topbar">
+        <div class="sikat-topbar-left">
+          <button type="button" class="sikat-mobile-toggle" onclick="window.toggleMobileSidebar()" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="sikat-breadcrumb">
+            Sistem Monitoring Pengeluaran Material Emergency <span style="margin: 0 5px; color: #cbd5e1;">/</span>
+            <span id="topbar-page-title" class="sikat-breadcrumb-active">Formulir Pengambilan</span>
+          </div>
+        </div>
+
+        <div class="sikat-topbar-right">
+          <div class="sikat-last-update" title="Status Pembaruan Database Lokal">
+            <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+            <span>Terakhir Update: <span id="timeLastUpdate">Memuat...</span></span>
+          </div>
+
+          <button id="btn-buka-modal-upload" type="button" class="sikat-upload-btn" data-roles="ikg" title="Unggah Database Master Baru (.xlsx)">
+            <i class="fa-solid fa-file-excel" style="color: #059669;"></i>
+            <span>Upload Database Baru</span>
+          </button>
+
+          <!-- Lonceng Notifikasi Global -->
+          <div id="notif-wrapper" style="position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: #ffffff; border: 1px solid #cbd5e1;" title="Notifikasi Aktivitas">
+            <i class="fa-solid fa-bell" style="font-size: 15px; color: #334155;"></i>
+            <span id="notif-badge" class="tab-badge badge-red" style="display: none; top: -5px; right: -5px;">0</span>
+            <div id="notif-dropdown" style="display: none; position: absolute; right: 0; top: 42px; width: 320px; background: white; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.14); border: 1px solid #e2e8f0; z-index: 1000; overflow: hidden; text-align: left;">
+              <div style="padding: 11px 14px; font-weight: 700; border-bottom: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; color: #1e293b; font-size: 13px;">
+                <span>Riwayat Aktivitas</span>
+                <span style="font-size: 11px; color: #64748b; font-weight: 500;">Terbaru</span>
+              </div>
+              <div id="notif-list" style="max-height: 320px; overflow-y: auto; padding: 0;"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Signature 4px PLN Gradient Accent Bar -->
+      <div class="sikat-topbar-gradient"></div>
+
+      <!-- Main Dynamic Content -->
+      <main class="sikat-main-content">
+
+        <!-- ================================================================
+             TAB 1: FORMULIR PENGAMBILAN (+ Rincian Material + Kartu Stock Code)
+             ================================================================ -->
+        <section id="view-formulir" class="tab-content active">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">Formulir Pengambilan</h1>
+              <p class="sikat-subtitle">Catat pengambilan material emergency. Status awal setiap rincian adalah IR belum terbit.</p>
+            </div>
+          </div>
+
+          <form id="formulir-pengambilan-form" onsubmit="window.handleFormulirSimpan(event)">
+            <!-- Bagian Atas: Header Formulir -->
+            <div class="wb-card wb-card-pad wb-form-grid-4" style="margin-bottom: 22px;">
+              <div>
+                <label for="fp-tanggal" class="wb-label">Tanggal Pengambilan</label>
+                <input type="date" id="fp-tanggal" class="wb-input" required>
+              </div>
+              <div>
+                <label for="fp-bidang" class="wb-label">Bidang</label>
+                <select id="fp-bidang" class="wb-select" required>
+                  <option value="">Pilih bidang pengambil</option>
+                  <option value="Mesin 1">Mesin 1</option>
+                  <option value="Mesin 2">Mesin 2</option>
+                  <option value="Kontrol &amp; Instrumen">Kontrol &amp; Instrumen</option>
+                  <option value="Listrik">Listrik</option>
+                  <option value="Pemeliharaan Mekanik">Pemeliharaan Mekanik</option>
+                  <option value="Operasi &amp; Produksi">Operasi &amp; Produksi</option>
+                </select>
+              </div>
+              <div>
+                <label for="fp-nama-pengambil" class="wb-label">Nama Pengambil</label>
+                <input type="text" id="fp-nama-pengambil" class="wb-input" list="listNamaUser" placeholder="Nama sesuai kartu gantung" autocomplete="off" required>
+                <datalist id="listNamaUser"></datalist>
+              </div>
+              <div>
+                <label for="fp-helper" class="wb-label">Helper Gudang</label>
+                <select id="fp-helper" class="wb-select" required>
+                  <option value="Ahmad Fauzi (Helper Unit 1-2)">Ahmad Fauzi (Helper Unit 1-2)</option>
+                  <option value="Slamet Riyadi (Helper Unit 9)">Slamet Riyadi (Helper Unit 9)</option>
+                  <option value="Bambang Supriyanto (Helper Logistik)">Bambang Supriyanto (Helper Logistik)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Bagian Tengah: Rincian Material (TANPA kolom Pick-to-Light & TANPA tombol Padamkan Lampu) -->
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+              <div>
+                <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: var(--pln-900);">Rincian Material</h2>
+                <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Ketik stock code pada baris di bawah untuk menyaring Kartu Stock Code, atau klik <strong>Pilih Barang</strong> di katalog bawah.</div>
+              </div>
+              <button type="button" id="btn-fp-tambah-baris" class="wb-btn-outline-pln" onclick="window.addFormulirRow()">
+                + Tambah
+              </button>
+            </div>
+
+            <div class="wb-table-wrap">
+              <table class="wb-table" id="tabel-rincian-material">
+                <thead>
+                  <tr>
+                    <th style="width: 48px;">No</th>
+                    <th style="width: 210px;">Stock Code</th>
+                    <th>Deskripsi Material</th>
+                    <th style="width: 175px;">Lokasi</th>
+                    <th style="width: 130px; text-align: right;">Stok Tercatat</th>
+                    <th style="width: 135px;">Jumlah</th>
+                    <th style="width: 46px; text-align: center;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-fp-rincian"></tbody>
+              </table>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; margin-bottom: 26px;">
+              <p style="margin: 0; font-size: 12px; color: #64748b;">
+                Klik <strong>Simpan</strong> untuk melanjutkan ke Tanda Tangan Digital, Denah Gudang, serta aktivasi LED &amp; Buzzer Pick-to-Light.
+              </p>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="wb-btn-outline" onclick="window.resetFormulirPengambilan()">Batal</button>
+                <button type="submit" id="btn-fp-simpan" class="wb-btn-primary" style="padding: 9px 24px;">Simpan</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Bagian Bawah: Kartu Stock Code (Bersih tanpa search bar / dropdown redundan — tersaring dari Bidang & Stock Code di atas) -->
+          <div style="border-top: 1px solid #cbd5e1; padding-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <div>
+                <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: var(--pln-900);">Katalog Kartu Stock Code (<span id="catalog-available-badge">0</span> SKU Tersedia)</h2>
+                <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Menampilkan material dengan SOH &gt; 0. Tersaring otomatis dari pilihan <strong>Bidang</strong> dan input <strong>Stock Code</strong> di atas.</div>
+              </div>
+            </div>
+
+            <div id="catalogGridContainer" class="catalog-grid"></div>
+
+            <div id="catalogPaginationBar" class="pagination-container" style="display: none; justify-content: center; align-items: center; gap: 14px; margin-top: 1.25rem;">
+              <button type="button" class="btn btn-outline btn-pagination" id="btnCatalogPrev" onclick="window.changeCatalogPage(-1)">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+              </button>
+              <span class="pagination-indicator" id="catalogPageIndicator">Halaman 1 dari 1</span>
+              <button type="button" class="btn btn-outline btn-pagination" id="btnCatalogNext" onclick="window.changeCatalogPage(1)">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 2: DASHBOARD (Selaras Website B)
+             ================================================================ -->
+        <section id="view-dashboard" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">Dashboard</h1>
+              <p class="sikat-subtitle">Ringkasan status administrasi pengeluaran material emergency. <span id="dash-master-summary" style="color: var(--pln-700); font-weight: 600;"></span></p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="dash-bidang-filter" class="wb-select" style="width: auto; min-width: 170px;" onchange="window.renderDashboardPage()">
+                <option value="ALL">Semua bidang</option>
+              </select>
+              <button type="button" class="wb-btn-outline-pln" onclick="window.exportDashboardExcel()">
+                Ekspor
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Ringkasan (Rata Tengah Proporsional + Angka Besar) -->
+          <div class="wb-kpi-grid-4">
+            <div class="wb-kpi-card wb-kpi-card--centered">
+              <div class="wb-kpi-head-row">
+                <div class="wb-kpi-icon wb-kpi-icon--pln">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                </div>
+                <div class="wb-kpi-label">Total rincian pengeluaran</div>
+              </div>
+              <div class="wb-kpi-value" id="dash-kpi-total">0</div>
+            </div>
+
+            <div class="wb-kpi-card wb-kpi-card--centered">
+              <div class="wb-kpi-head-row">
+                <div class="wb-kpi-icon wb-kpi-icon--amber">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3M3 12a9 9 0 1018 0 9 9 0 00-18 0"/></svg>
+                </div>
+                <div class="wb-kpi-label">Outstanding</div>
+              </div>
+              <div class="wb-kpi-value" id="dash-kpi-outstanding">0</div>
+              <div class="wb-kpi-ket">Issue belum selesai</div>
+            </div>
+
+            <div class="wb-kpi-card wb-kpi-card--centered">
+              <div class="wb-kpi-head-row">
+                <div class="wb-kpi-icon wb-kpi-icon--red">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+                </div>
+                <div class="wb-kpi-label">IR belum terbit</div>
+              </div>
+              <div class="wb-kpi-value" id="dash-kpi-ir-belum">0</div>
+              <div class="wb-kpi-ket" id="dash-kpi-overdue-ket">0 melewati 2 hari</div>
+            </div>
+
+            <div class="wb-kpi-card wb-kpi-card--centered">
+              <div class="wb-kpi-head-row">
+                <div class="wb-kpi-icon wb-kpi-icon--emerald">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="wb-kpi-label">Closed</div>
+              </div>
+              <div class="wb-kpi-value" id="dash-kpi-closed">0</div>
+            </div>
+          </div>
+
+          <!-- 2 Grafik Utama -->
+          <div class="wb-grid-3">
+            <div class="wb-card wb-card-pad wb-col-span-2">
+              <h2 style="margin: 0 0 14px 0; font-size: 16px; font-weight: 700; color: var(--pln-900);">Status per Bulan Pengambilan</h2>
+              <div style="position: relative; height: 295px;">
+                <canvas id="cBulan"></canvas>
+              </div>
+            </div>
+            <div class="wb-card wb-card-pad">
+              <h2 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 700; color: var(--pln-900);">Komposisi Status Administrasi</h2>
+              <div class="wb-doughnut-wrap">
+                <div class="wb-doughnut-canvas-box">
+                  <canvas id="cStatus"></canvas>
+                </div>
+                <div id="cStatus-legend" class="wb-doughnut-legend"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bawah: Outstanding per Bidang & Outstanding Terlama -->
+          <div class="wb-grid-3" style="margin-bottom: 0;">
+            <div class="wb-card wb-card-pad">
+              <h2 style="margin: 0 0 14px 0; font-size: 16px; font-weight: 700; color: var(--pln-900);">Outstanding per Bidang</h2>
+              <div id="dash-outstanding-bidang"></div>
+            </div>
+
+            <div class="wb-card wb-col-span-2" style="overflow: hidden;">
+              <div style="padding: 18px 20px 12px 20px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--pln-900);">Outstanding Terlama</h2>
+                <button type="button" onclick="window.navigateToView('view-history')" style="background: none; border: none; color: var(--pln-700); font-size: 13px; font-weight: 600; cursor: pointer;">Lihat semua</button>
+              </div>
+              <div style="overflow-x: auto;">
+                <table class="wb-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Bidang</th>
+                      <th>Stock Code</th>
+                      <th style="text-align: right;">Jumlah</th>
+                      <th>Status</th>
+                      <th style="text-align: right;">Umur</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-oldest-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 3: PENGELUARAN TANPA IR (Kartu 3 'Bidang' + Live Filter TANPA 'Terapkan')
+             ================================================================ -->
+        <section id="view-tanpa-ir" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">Pengeluaran Tanpa IR</h1>
+              <p class="sikat-subtitle">Pengeluaran yang belum memiliki IR. Batas penerbitan IR adalah 2 &times; 24 jam sejak pengambilan.</p>
+            </div>
+          </div>
+
+          <!-- 3 Kartu Ringkasan (Rata Tengah Besar + Kartu Bidang Daftar Vertikal) -->
+          <div class="wb-kpi-grid-3">
+            <div class="wb-kpi-card wb-kpi-card--centered">
+              <div class="wb-kpi-head-row">
+                <div class="wb-kpi-icon wb-kpi-icon--red">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                </div>
+                <div class="wb-kpi-label">Belum memiliki IR</div>
+              </div>
+              <div class="wb-kpi-value" id="tanpa-ir-total">0</div>
+            </div>
+
+            <div class="wb-kpi-card wb-kpi-card--centered">
+              <div class="wb-kpi-head-row">
+                <div class="wb-kpi-icon wb-kpi-icon--amber">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3M3 12a9 9 0 1018 0 9 9 0 00-18 0"/></svg>
+                </div>
+                <div class="wb-kpi-label">Melewati 2 hari</div>
+              </div>
+              <div class="wb-kpi-value" id="tanpa-ir-overdue">0</div>
+            </div>
+
+            <!-- Kartu 3 Khusus: 'Bidang' menampilkan daftar poin vertikal rapi -->
+            <div class="wb-kpi-card tanpa-ir-bidang-card">
+              <div class="tanpa-ir-bidang-header">
+                <div class="wb-kpi-icon wb-kpi-icon--pln">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+                </div>
+                <div class="wb-kpi-label" style="font-size: 13.5px; font-weight: 700; color: var(--pln-900);">Bidang</div>
+              </div>
+              <ul id="tanpa-ir-bidang-list" class="tanpa-ir-bidang-ul">
+                <li style="font-size: 13px; color: #94a3b8;">Belum ada transaksi</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Filter & Pengurutan Otomatis Real-Time (TANPA tombol Terapkan, tetap ada Reset) -->
+          <div class="wb-filter-bar">
+            <div style="min-width: 195px;">
+              <label for="tanpa-ir-search-sku" class="wb-label-xs">Stock Code</label>
+              <input type="text" id="tanpa-ir-search-sku" class="wb-input" placeholder="Ketik stock code / deskripsi...">
+            </div>
+            <div style="min-width: 190px;">
+              <label for="tanpa-ir-filter-bidang" class="wb-label-xs">Bidang</label>
+              <select id="tanpa-ir-filter-bidang" class="wb-select">
+                <option value="ALL">Semua bidang</option>
+              </select>
+            </div>
+            <div style="min-width: 215px;">
+              <label for="tanpa-ir-sort" class="wb-label-xs">Urutkan</label>
+              <select id="tanpa-ir-sort" class="wb-select">
+                <option value="age_desc">Umur (hari): Terbesar</option>
+                <option value="age_asc">Umur (hari): Terkecil</option>
+                <option value="date_desc">Tanggal: Terbaru</option>
+                <option value="date_asc">Tanggal: Terlama</option>
+              </select>
+            </div>
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: #334155; padding-bottom: 8px; cursor: pointer; user-select: none;">
+              <input type="checkbox" id="tanpa-ir-only-overdue" style="width: 16px; height: 16px; accent-color: var(--pln-700);">
+              <span>Hanya yang melewati 2 hari</span>
+            </label>
+            <div style="margin-left: auto;">
+              <button type="button" id="btn-reset-tanpa-ir" class="wb-btn-outline">Reset</button>
+            </div>
+          </div>
+
+          <div class="wb-table-wrap">
+            <table class="wb-table">
+              <thead>
+                <tr>
+                  <th id="th-tanpa-ir-date" class="wb-th-sortable" title="Klik untuk mengurutkan berdasarkan Tanggal" onclick="window.toggleTanpaIrHeaderSort('date')">
+                    Tanggal <span id="sort-ind-date" class="wb-sort-arrow">&#8645;</span>
+                  </th>
+                  <th>Bidang</th>
+                  <th>Stock Code</th>
+                  <th>Deskripsi</th>
+                  <th style="text-align: right;">Jumlah</th>
+                  <th id="th-tanpa-ir-age" class="wb-th-sortable wb-th-sortable--active" style="text-align: right;" title="Klik untuk mengurutkan berdasarkan Umur (hari)" onclick="window.toggleTanpaIrHeaderSort('age')">
+                    Umur (hari) <span id="sort-ind-age" class="wb-sort-arrow">&#9660;</span>
+                  </th>
+                  <th>Penanda</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tanpa-ir"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB BARU: ROP (RE ORDER POINT) — 3 KOTAK INTERAKTIF + KARTU GANTUNG
+             ================================================================ -->
+        <section id="view-rop" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">ROP (Re Order Point)</h1>
+              <p class="sikat-subtitle">Pemantauan status stok aktual (SOH) terhadap batas pemesanan ulang (ROP). <span style="color:#64748b; font-style:italic;">Catatan: Nilai ROP per material menggunakan asumsi awal deterministik pada material stok aktif (SOH &gt; 0) untuk simulasi pemantauan.</span></p>
+            </div>
+          </div>
+
+          <!-- 3 Kotak Klasifikasi Interaktif: Kiri (Aman), Tengah (Segera), Kanan (Darurat) -->
+          <div class="rop-boxes-grid" role="tablist" aria-label="Klasifikasi ROP">
+            <div id="rop-box-aman" class="rop-box rop-box--aman" role="tab" tabindex="0" onclick="window.toggleRopCategory('aman')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.toggleRopCategory('aman');}">
+              <div class="rop-box-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <h2 class="rop-box-title">Aman</h2>
+              <div class="rop-box-rule">SOH &gt; ROP</div>
+              <div class="rop-box-count" id="rop-count-aman">0</div>
+              <div class="rop-box-hint"><span>Klik untuk lihat kartu gantung</span> <i class="fa-solid fa-chevron-down"></i></div>
+            </div>
+
+            <div id="rop-box-segera" class="rop-box rop-box--segera" role="tab" tabindex="0" onclick="window.toggleRopCategory('segera')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.toggleRopCategory('segera');}">
+              <div class="rop-box-icon"><i class="fa-solid fa-clock"></i></div>
+              <h2 class="rop-box-title">Segera</h2>
+              <div class="rop-box-rule">SOH = ROP</div>
+              <div class="rop-box-count" id="rop-count-segera">0</div>
+              <div class="rop-box-hint"><span>Klik untuk lihat kartu gantung</span> <i class="fa-solid fa-chevron-down"></i></div>
+            </div>
+
+            <div id="rop-box-darurat" class="rop-box rop-box--darurat" role="tab" tabindex="0" onclick="window.toggleRopCategory('darurat')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.toggleRopCategory('darurat');}">
+              <div class="rop-box-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <h2 class="rop-box-title">Darurat</h2>
+              <div class="rop-box-rule">SOH &lt; ROP</div>
+              <div class="rop-box-count" id="rop-count-darurat">0</div>
+              <div class="rop-box-hint"><span>Klik untuk lihat kartu gantung</span> <i class="fa-solid fa-chevron-down"></i></div>
+            </div>
+          </div>
+
+          <!-- Panel Kartu Gantung yang Muncul Keluar dari Kotak Klasifikasi -->
+          <div id="rop-cards-drawer" class="rop-drawer-shell" data-status="aman">
+            <div id="rop-drawer-pointer" class="rop-drawer-pointer" aria-hidden="true"></div>
+            <div class="rop-drawer-panel">
+              <div class="rop-drawer-head">
+                <div>
+                  <h2 id="rop-drawer-title" style="margin: 0; font-size: 17px; font-weight: 800; color: var(--pln-900);">Daftar Kartu Gantung</h2>
+                  <div id="rop-drawer-subtitle" style="font-size: 12.5px; color: #64748b; margin-top: 2px;">Menampilkan material sesuai klasifikasi ROP.</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <div style="position: relative; min-width: 240px;">
+                    <input type="text" id="rop-panel-search" class="wb-input" placeholder="Cari Stock Code, Nama, Bidang, Binloc..." oninput="window.onRopPanelSearch(this.value)" style="padding-left: 34px;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 13px;"></i>
+                  </div>
+                  <button type="button" class="wb-btn-outline" onclick="window.closeRopDrawer()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                  </button>
+                </div>
+              </div>
+
+              <div id="rop-cards-grid" class="catalog-grid"></div>
+
+              <div id="rop-load-more-wrap" style="display: none; text-align: center; margin-top: 20px;">
+                <button type="button" id="btn-rop-load-more" class="wb-btn-outline-pln" onclick="window.loadMoreRopCards()">
+                  <i class="fa-solid fa-angles-down"></i> Muat Lebih Banyak
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 4: ADMINISTRASI IR (TANPA Checkbox, Klik Baris Langsung, HANYA Nomor IR)
+             ================================================================ -->
+        <section id="view-admin-ir" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">Administrasi IR</h1>
+              <p class="sikat-subtitle">Klik langsung baris material untuk memilih, lalu isi Nomor IR atau konfirmasi Issue selesai.</p>
+            </div>
+          </div>
+
+          <div class="wb-pill-tabs" role="tablist">
+            <button type="button" class="wb-pill-tab active" data-ir-tab="ir_belum" onclick="window.switchAdminIrTab('ir_belum')">
+              IR belum terbit <span class="wb-pill-count" id="count-ir-belum">0</span>
+            </button>
+            <button type="button" class="wb-pill-tab" data-ir-tab="issue_belum" onclick="window.switchAdminIrTab('issue_belum')">
+              IR terbit, Issue belum selesai <span class="wb-pill-count" id="count-issue-belum">0</span>
+            </button>
+            <button type="button" class="wb-pill-tab" data-ir-tab="closed" onclick="window.switchAdminIrTab('closed')">
+              Closed <span class="wb-pill-count" id="count-closed">0</span>
+            </button>
+          </div>
+
+          <div id="admin-ir-layout" class="wb-grid-3" style="margin-bottom: 0;">
+            <!-- Tabel Kiri (TANPA kolom checkbox!) -->
+            <div id="admin-ir-table-col" class="wb-col-span-2">
+              <div class="wb-table-wrap">
+                <table class="wb-table">
+                  <thead id="thead-admin-ir"></thead>
+                  <tbody id="tbody-admin-ir"></tbody>
+                </table>
+              </div>
+
+              <!-- Tombol Konfirmasi Issue (Hanya tampil di tab 'issue_belum') -->
+              <div id="admin-issue-actions" style="display: none; margin-top: 14px; justify-content: space-between; align-items: center; gap: 10px;">
+                <span style="font-size: 13px; color: #475569;">Klik baris untuk memilih rincian yang telah selesai Issue. Terpilih: <strong id="issue-selected-count">0</strong></span>
+                <button type="button" id="btn-update-status-issue" class="wb-btn-primary" disabled onclick="window.openConfirmIssueModal()">
+                  Update Status Issue
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel Kanan: Input Data IR (HANYA tampil di tab 'ir_belum', HANYA input Nomor IR!) -->
+            <div id="admin-ir-panel-col">
+              <button type="button" id="btn-buka-panel-ir" class="wb-btn-primary" style="width: 100%; padding: 10px 16px;" disabled onclick="window.openInputIrPanel()">
+                Input IR untuk rincian terpilih (<span id="btn-ir-count">0</span>)
+              </button>
+
+              <div id="panel-input-ir" class="wb-card wb-card-pad" style="display: none; position: sticky; top: 82px;">
+                <h2 style="margin: 0 0 4px 0; font-size: 17px; font-weight: 700; color: var(--pln-900);">Input Data IR</h2>
+                <p style="margin: 0 0 14px 0; font-size: 12px; color: #64748b;">Klik satu atau beberapa baris pada tabel, lalu masukkan Nomor IR. Tanggal IR dicatat otomatis oleh sistem.</p>
+
+                <div style="margin-bottom: 14px;">
+                  <label for="input-ir-number" class="wb-label">Nomor IR</label>
+                  <input type="text" id="input-ir-number" class="wb-input" placeholder="Contoh: IR-2026-0451">
+                </div>
+
+                <div style="font-size: 13px; color: #475569; margin-bottom: 14px;">
+                  Rincian terpilih: <strong id="panel-ir-count">0</strong>
+                </div>
+
+                <button type="button" id="btn-simpan-ir" class="wb-btn-primary" style="width: 100%;" disabled onclick="window.submitBatchInputIR()">
+                  Simpan IR
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 5: RIWAYAT PENGELUARAN (Tombol 'Ekspor Excel' .xlsx Rapi)
+             ================================================================ -->
+        <section id="view-history" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1" id="history-page-title">Riwayat Pengeluaran</h1>
+              <p class="sikat-subtitle" id="history-scope-desc">Riwayat pengeluaran material emergency dari seluruh bidang.</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" id="btn-export-excel-history" class="wb-btn-outline-pln" onclick="window.exportHistoryExcel()">
+                <i class="fa-solid fa-file-excel" style="color: #059669;"></i> Ekspor Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="wb-filter-bar">
+            <div style="min-width: 160px;">
+              <label for="historySearchInput" class="wb-label-xs">Stock Code</label>
+              <input type="text" id="historySearchInput" class="wb-input" placeholder="Stock code / material">
+            </div>
+            <div style="min-width: 165px;">
+              <label for="history-filter-user" class="wb-label-xs">Nama Pengambil</label>
+              <input type="text" id="history-filter-user" class="wb-input" placeholder="Nama pengambil">
+            </div>
+            <div>
+              <label for="history-filter-date-from" class="wb-label-xs">Dari Tanggal</label>
+              <input type="date" id="history-filter-date-from" class="wb-input">
+            </div>
+            <div>
+              <label for="history-filter-date-to" class="wb-label-xs">Sampai Tanggal</label>
+              <input type="date" id="history-filter-date-to" class="wb-input">
+            </div>
+            <div id="history-bidang-filter-wrap" style="min-width: 165px;">
+              <label for="history-filter-bidang" class="wb-label-xs">Bidang</label>
+              <select id="history-filter-bidang" class="wb-select">
+                <option value="ALL">Semua bidang</option>
+              </select>
+            </div>
+            <div style="min-width: 195px;">
+              <label for="history-filter-status" class="wb-label-xs">Status</label>
+              <select id="history-filter-status" class="wb-select">
+                <option value="ALL">Semua status</option>
+                <option value="IR belum terbit">IR belum terbit</option>
+                <option value="IR terbit, Issue belum selesai">IR terbit, Issue belum selesai</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div style="margin-left: auto;">
+              <button type="button" id="btn-reset-history" class="wb-btn-outline">Reset</button>
+            </div>
+          </div>
+
+          <div class="wb-table-wrap">
+            <table class="wb-table" id="tabel-utama-ir">
+              <thead id="thead-history"></thead>
+              <tbody id="tbody-belum-terbit"></tbody>
+            </table>
+          </div>
+          <table style="display:none;"><tbody id="historyTableBody"></tbody></table>
+        </section>
+
+        <!-- ================================================================
+             TAB 6: RAK MAKET (Rak A/B/C × Tingkat 1/2, Rentang Stock Code,
+             1 Tombol Simpan Global di Kanan Atas, TANPA Log Perintah Terakhir)
+             ================================================================ -->
+        <section id="view-rak-maket" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">Rak Maket</h1>
+              <p class="sikat-subtitle">Pemetaan 6 slot rak maket Pick-to-Light (Rak A, B, C &times; Tingkat 1 &amp; 2) berdasarkan rentang Stock Code.</p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" id="btn-save-rak-maket" class="wb-btn-primary" onclick="window.saveRakMaketConfig()">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan
+              </button>
+            </div>
+          </div>
+
+          <div class="wb-table-wrap">
+            <table class="wb-table">
+              <thead>
+                <tr>
+                  <th>Rak Maket</th>
+                  <th>Tingkat</th>
+                  <th>Rentang Stock Code</th>
+                  <th style="text-align: center;">Aktif</th>
+                  <th style="text-align: right;">Material Terpetakan</th>
+                  <th style="text-align: right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-rak-maket"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 7: MANAJEMEN AKUN (Selaras Website B + Pengaturan Password)
+             ================================================================ -->
+        <section id="view-akun" class="tab-content">
+          <div class="sikat-page-header">
+            <div>
+              <h1 class="sikat-h1">Manajemen Akun</h1>
+              <p class="sikat-subtitle">Kelola akun, kata sandi, dan hak akses peran pengguna aplikasi.</p>
+            </div>
+            <div>
+              <button type="button" id="btn-add-rbac-account" class="wb-btn-primary" onclick="window.openAccountFormModal()">
+                + Tambah Akun
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Ringkasan Jumlah Akun per Peran -->
+          <div class="wb-kpi-grid-4">
+            <div class="wb-kpi-card">
+              <div class="wb-kpi-icon wb-kpi-icon--pln"><i class="fa-solid fa-user-gear"></i></div>
+              <div>
+                <div class="wb-kpi-label">Inventori Kontrol &amp; Gudang</div>
+                <div class="wb-kpi-value" id="akun-count-ikg">0</div>
+                <div class="wb-kpi-ket">akun aktif</div>
+              </div>
+            </div>
+            <div class="wb-kpi-card">
+              <div class="wb-kpi-icon wb-kpi-icon--amber"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div>
+                <div class="wb-kpi-label">Rendal</div>
+                <div class="wb-kpi-value" id="akun-count-rendal">0</div>
+                <div class="wb-kpi-ket">akun aktif</div>
+              </div>
+            </div>
+            <div class="wb-kpi-card">
+              <div class="wb-kpi-icon wb-kpi-icon--emerald"><i class="fa-solid fa-users"></i></div>
+              <div>
+                <div class="wb-kpi-label">User (Operator Bidang)</div>
+                <div class="wb-kpi-value" id="akun-count-user">0</div>
+                <div class="wb-kpi-ket">akun aktif</div>
+              </div>
+            </div>
+            <div class="wb-kpi-card">
+              <div class="wb-kpi-icon wb-kpi-icon--slate"><i class="fa-solid fa-user-slash"></i></div>
+              <div>
+                <div class="wb-kpi-label">Nonaktif</div>
+                <div class="wb-kpi-value" id="akun-count-off">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-filter-bar">
+            <div style="min-width: 220px;">
+              <label for="akun-filter-q" class="wb-label-xs">Nama / username</label>
+              <input type="text" id="akun-filter-q" class="wb-input" placeholder="Cari nama atau username...">
+            </div>
+            <div style="min-width: 220px;">
+              <label for="akun-filter-role" class="wb-label-xs">Peran</label>
+              <select id="akun-filter-role" class="wb-select">
+                <option value="ALL">Semua peran</option>
+                <option value="ikg">Inventori Kontrol &amp; Gudang</option>
+                <option value="rendal">Rendal</option>
+                <option value="user">User</option>
+              </select>
+            </div>
+            <div style="margin-left: auto;">
+              <button type="button" id="btn-reset-akun" class="wb-btn-outline">Reset</button>
+            </div>
+          </div>
+
+          <div class="wb-table-wrap">
+            <table class="wb-table">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Username</th>
+                  <th>Password</th>
+                  <th>Peran</th>
+                  <th>Bidang</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-rbac-accounts"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODALS: TANDA TANGAN DIGITAL (STEP 2 & 3), SLIP A4, DETAIL PENGELUARAN,
+       KONFIRMASI ISSUE, AKUN/PASSWORD, UPLOAD DATABASE, & DENAH GUDANG PTL
+       ====================================================================== -->
+
+  <!-- MODAL TTD PEMOHON (#sigUserModal) -->
+  <div id="sigUserModal" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header" style="background: var(--pln-700);">
+        <h3><i class="fa-solid fa-signature"></i> Tanda Tangan Digital Pemohon / Teknisi</h3>
+        <button type="button" class="close-btn" onclick="window.closeUserSignatureModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 1rem; font-weight: 500;">
+          Silakan bubuhkan tanda tangan digital pemohon pada kotak di bawah ini:
+        </p>
+        <div class="signature-container" style="border: 2px dashed var(--pln-700); border-radius: 8px; background: #f8fafc;">
+          <canvas id="userSigCanvas" class="signature-canvas" style="width: 100%; height: 180px; cursor: crosshair;"></canvas>
+        </div>
+        <div class="sig-tools" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.clearUserSignature()">
+            <i class="fa-solid fa-rotate-left"></i> Bersihkan TTD
+          </button>
+          <span style="font-size: 0.775rem; color: var(--pln-700); font-weight: 600;">Mouse / Touchscreen Support</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="wb-btn-outline" onclick="window.closeUserSignatureModal()">Batal</button>
+        <button type="button" class="wb-btn-primary" onclick="window.submitUserSignature()">
+          Lanjutkan ke TTD Helper <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TTD HELPER GUDANG (#sigHelperModal) -->
+  <div id="sigHelperModal" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header" style="background: var(--pln-700);">
+        <h3><i class="fa-solid fa-signature"></i> Tanda Tangan Digital Helper Gudang</h3>
+        <button type="button" class="close-btn" onclick="window.closeHelperSignatureModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 1rem; font-weight: 500;">
+          Silakan petugas helper gudang membubuhkan tanda tangan verifikasi penyerahan barang:
+        </p>
+        <div class="signature-container" style="border: 2px dashed #059669; border-radius: 8px; background: #f8fafc;">
+          <canvas id="helperSigCanvas" class="signature-canvas" style="width: 100%; height: 180px; cursor: crosshair;"></canvas>
+        </div>
+        <div class="sig-tools" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.clearHelperSignature()">
+            <i class="fa-solid fa-rotate-left"></i> Bersihkan TTD
+          </button>
+          <span style="font-size: 0.775rem; color: #059669; font-weight: 600;">Verifikasi Petugas Gudang</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="wb-btn-outline" onclick="window.closeHelperSignatureModal()">Batal</button>
+        <button id="btn-submit-signature" type="button" class="wb-btn-primary" style="background: #059669;" onclick="window.submitHelperSignature(event)">
+          <i class="fa-solid fa-check-double"></i> Simpan &amp; Selesaikan Transaksi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SLIP BUKTI TRANSAKSI A4 (#slipModal) -->
+  <div id="slipModal" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header" style="background: var(--pln-700);">
+        <h3><i class="fa-solid fa-receipt"></i> Slip Bukti Serah Terima Material</h3>
+        <button type="button" class="close-btn" onclick="window.closeSlipModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="background: #f8fafc; padding: 1.25rem;">
+        <div id="preview-loading" style="text-align: center; padding: 2rem; display: none;">
+          <div class="spinner" style="margin: 0 auto 1rem auto; width: 40px; height: 40px;"></div>
+          <p style="color: var(--pln-700); font-weight: 700;">Sedang menyiapkan dokumen...</p>
+        </div>
+        <div id="slipContainer" class="slip-container"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="wb-btn-outline" onclick="window.closeSlipModal()">Tutup &amp; Selesai</button>
+        <button id="btn-print-slip" type="button" class="wb-btn-kuning" onclick="window.printSlip()">
+          <i class="fa-solid fa-print"></i> Cetak Slip Pengambilan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL PENGELUARAN & RIWAYAT PERUBAHAN STATUS (#modal-tx-detail) -->
+  <div id="modal-tx-detail" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 780px; width: 95%;">
+      <div class="modal-header" style="background: var(--pln-700);">
+        <h3><i class="fa-solid fa-file-lines"></i> Detail Pengeluaran</h3>
+        <button type="button" class="close-btn" onclick="window.closeTxDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="tx-detail-body"></div>
+      <div class="modal-footer" id="tx-detail-footer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI ISSUE SELESAI (#modal-confirm-issue) -->
+  <div id="modal-confirm-issue" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 440px; text-align: center;">
+      <div class="modal-body" style="padding: 28px 24px 20px 24px;">
+        <div style="margin: 0 auto; width: 48px; height: 48px; border-radius: 999px; background: #fef3c7; color: #d97706; display: grid; place-items: center; font-size: 22px; font-weight: 800;">!</div>
+        <h3 style="margin: 14px 0 8px 0; font-size: 18px; font-weight: 700; color: #1e293b;">Konfirmasi Issue selesai?</h3>
+        <p id="confirm-issue-summary" style="font-size: 13.5px; color: #475569; margin: 0 0 20px 0; line-height: 1.5;"></p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+          <button type="button" class="wb-btn-outline" onclick="window.closeConfirmIssueModal()">Batal</button>
+          <button type="button" id="btn-confirm-issue-yes" class="wb-btn-primary" onclick="window.executeConfirmIssue()">Ya, Closed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT AKUN & UBAH PASSWORD (#modal-account-form) -->
+  <div id="modal-account-form" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header" style="background: var(--pln-700);">
+        <h3 id="account-modal-title"><i class="fa-solid fa-user-plus"></i> Tambah Akun</h3>
+        <button type="button" class="close-btn" onclick="window.closeAccountFormModal()">&times;</button>
+      </div>
+      <form id="rbac-account-form" onsubmit="window.handleAccountFormSubmit(event)">
+        <div class="modal-body">
+          <input type="hidden" id="acc-edit-username-orig" value="">
+          <div class="form-group">
+            <label for="acc-nama">Nama Pengguna *</label>
+            <input type="text" id="acc-nama" class="form-control" required placeholder="Contoh: Operator Mesin 1">
+          </div>
+          <div class="form-group">
+            <label for="acc-username">Username *</label>
+            <input type="text" id="acc-username" class="form-control" required placeholder="Contoh: mesin1">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label for="acc-role">Peran *</label>
+              <select id="acc-role" class="form-control" required>
+                <option value="ikg">Inventori Kontrol &amp; Gudang</option>
+                <option value="rendal">Rendal</option>
+                <option value="user">User</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="acc-bidang">Bidang *</label>
+              <input type="text" id="acc-bidang" class="form-control" required placeholder="Contoh: Mesin 1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="acc-password">Kata Sandi <span id="acc-pass-hint" style="font-weight: 500; color: #64748b;">*</span></label>
+            <input type="password" id="acc-password" class="form-control" placeholder="Masukkan kata sandi baru">
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+            <input type="checkbox" id="acc-active" checked style="width: 16px; height: 16px; accent-color: var(--pln-700);">
+            <label for="acc-active" style="margin: 0; font-size: 13px; font-weight: 600; color: #334155;">Akun Aktif</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="wb-btn-outline" onclick="window.closeAccountFormModal()">Batal</button>
+          <button type="submit" class="wb-btn-primary">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL UPLOAD DATABASE MASTER EXCEL (#modal-upload-dual — Website A Core Preserved) -->
+  <div id="modal-upload-dual" class="modal-overlay" style="display: none;">
+    <div class="modal-card" style="background: #fff; width: 90%; max-width: 580px; border-radius: 12px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+        <h4 style="margin: 0; font-weight: 800; color: #1e293b; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-file-excel" style="color: #059669;"></i> Upload Database Baru (.xlsx / .xls / .csv)
+        </h4>
+        <button id="btn-tutup-modal-upload" style="background: none; border: none; font-size: 1.5rem; color: #64748b; cursor: pointer; line-height: 1;">&times;</button>
+      </div>
+      <div style="margin-bottom: 1rem; font-size: 0.86rem; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 12px; line-height: 1.5;">
+        <i class="fa-solid fa-triangle-exclamation" style="color: #d97706;"></i> <strong>Mode Full Reset &amp; Replace:</strong> Mengunggah database baru akan menghapus seluruh data stok dan riwayat transaksi sebelumnya (Tanpa IR, Administrasi IR, Riwayat, Notifikasi) lalu menggantinya 100% dengan isi file baru. Akun pengguna &amp; konfigurasi Rak Maket tetap dipertahankan.
+      </div>
+      <div style="background: #f0f9fb; border: 1.5px dashed var(--pln-600); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; text-align: center;">
+        <i class="fa-solid fa-file-excel" style="font-size: 2.3rem; color: #059669; margin-bottom: 0.65rem; display: inline-block;"></i>
+        <label for="file-master-excel" style="font-weight: 700; color: var(--pln-900); display: block; margin-bottom: 0.5rem; font-size: 0.95rem;">
+          Pilih File Database Master (.xlsx / .xls / .csv)
+        </label>
+        <input type="file" id="file-master-excel" accept=".xlsx, .xls, .csv" style="width: 100%; max-width: 380px; margin: 0 auto; font-size: 0.85rem; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer;">
+        <small style="color: #475569; display: block; margin-top: 8px; font-size: 0.78rem;">
+          * Format Kolom: No, Stock Code, Nama Material, Deskripsi, Mnemonic, Part No, Kondisi, Satuan, Gudang, Lokasi Rak, Stok SOH, Bidang
+        </small>
+      </div>
+      <div id="upload-status-msg" style="font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; min-height: 1.2rem; text-align: center;"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button id="btn-batal-modal-upload" type="button" class="wb-btn-outline">Batal</button>
+        <button id="btn-proses-dual" type="button" class="wb-btn-primary">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Proses &amp; Muat Data Master
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PICK-TO-LIGHT FLOATING BANNER CONTAINER -->
+  <div id="pick-to-light-banner-container" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1500; display: flex; flex-direction: column; gap: 8px; width: 92%; max-width: 650px; pointer-events: auto;"></div>
+
+  <!-- MODAL DENAH GUDANG PICK-TO-LIGHT (#modal-digital-twin-rack — LIGHT THEME) -->
+  <div id="modal-digital-twin-rack" class="modal-overlay ptl-modal-overlay" style="display: none;">
+    <div class="modal-card ptl-modal-card">
+      <div class="ptl-modal-header">
+        <div>
+          <h3 class="ptl-modal-title">
+            <i class="fa-solid fa-route"></i> Denah Penunjuk Arah Rak (Pick-to-Light Floor Map)
+          </h3>
+          <p class="ptl-modal-subtitle">
+            Aliran Penunjuk Jalan dari Komputer ke Rak Tujuan &amp; Indikator Lampu LED + Buzzer ESP32 (Sinkron 1150ms)
+          </p>
+        </div>
+        <button type="button" class="ptl-modal-close" onclick="window.closeDigitalTwinModal()" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="digital-twin-meta" class="ptl-meta-grid"></div>
+
+      <div class="ptl-map-frame">
+        <div class="ptl-map-frame-head">
+          <div class="ptl-map-frame-title">
+            <i class="fa-solid fa-map-location-dot"></i> DENAH INTERAKTIF KORIDOR &amp; POSISI RAK MAKET
+          </div>
+          <div id="digital-twin-rack-title" class="ptl-map-frame-target">
+            Denah Alir Komputer &rarr; Rak Target
+          </div>
+        </div>
+        <div id="digital-twin-rack-grid" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <div class="ptl-hw-strip">
+        <div>
+          <span class="ptl-hw-label"><i class="fa-solid fa-microchip"></i> Hardware Link:</span>
+          ESP32 30-Pin (COM7 &bull; LED 5mm &amp; Active Buzzer 5V 10mm &bull; Kedip &amp; Bunyi Sinkron)
+        </div>
+        <div class="ptl-hw-endpoint-wrap">
+          Endpoint: <code class="ptl-hw-endpoint">/api/pick-to-light/status</code>
+        </div>
+      </div>
+
+      <div class="ptl-modal-footer">
+        <div id="digital-twin-footer-status" class="ptl-footer-status">
+          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+          Indikator lampu rak menyala aktif
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="wb-btn-primary" style="font-size: 0.82rem; padding: 7px 12px;" onclick="window.openLastSlipFromFloorMap()">
+            <i class="fa-solid fa-receipt"></i> Lihat / Cetak Slip Bukti
+          </button>
+          <button id="btn-dt-turn-off" type="button" class="btn" onclick="window.dismissPickToLightCurrent()" style="background: #ef4444; color: #ffffff; border: none; font-weight: 700; font-size: 0.82rem; padding: 7px 14px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-power-off"></i> Selesai Ambil / Matikan Lampu &amp; Buzzer
+          </button>
+          <button type="button" class="btn btn-secondary ptl-btn-close" onclick="window.closeDigitalTwinModal()">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes ptl-pulse-glow {
+      0% { transform: scale(0.98); box-shadow: 0 0 8px rgba(0, 107, 133, 0.25); }
+      50% { transform: scale(1.02); box-shadow: 0 0 18px rgba(5, 150, 105, 0.45); }
+      100% { transform: scale(0.98); box-shadow: 0 0 8px rgba(0, 107, 133, 0.25); }
+    }
+    @keyframes ptl-dot-blink {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px rgba(5, 150, 105, 0.55)); }
+      50% { opacity: 0.45; filter: none; }
+    }
+    @keyframes ptl-flow-dash {
+      from { stroke-dashoffset: 30; }
+      to { stroke-dashoffset: 0; }
+    }
+    .ptl-flowing-beam { animation: ptl-flow-dash 0.75s linear infinite; }
+    @keyframes ptl-sync-rhythm {
+      0%, 12.17% { opacity: 1; filter: drop-shadow(0 0 7px rgba(5, 150, 105, 0.55)); }
+      12.18%, 22.60% { opacity: 0.58; filter: none; }
+      22.61%, 34.78% { opacity: 1; filter: drop-shadow(0 0 7px rgba(5, 150, 105, 0.55)); }
+      34.79%, 45.21% { opacity: 0.58; filter: none; }
+      45.22%, 57.39% { opacity: 1; filter: drop-shadow(0 0 7px rgba(5, 150, 105, 0.55)); }
+      57.40%, 100% { opacity: 0.58; filter: none; }
+    }
+    .ptl-svg-rack-active { animation: ptl-sync-rhythm 1.15s infinite; }
+  </style>
+
+  <!-- Toast Pop-up Container -->
+  <div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
+
+  <!-- JavaScript Modules in Order (Cache Busting ?v=wb15) -->
+  <script src="core/api.js?v=wb15"></script>
+  <script src="core/main.js?v=wb15"></script>
+  <script src="features/notif.js?v=wb15"></script>
+  <script src="features/catalog.js?v=wb15"></script>
+  <script src="features/urgent_flow.js?v=wb15"></script>
+  <script src="features/dynamic_excel.js?v=wb15"></script>
+  <script src="features/sikat_app.js?v=wb15"></script>
+</body>
+</html>

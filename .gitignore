@@ -1,0 +1,52 @@
+# Environment files (NEVER commit secrets!)
+.env
+.env.*
+!.env.example
+
+# Laravel dependencies, environment & runtime artifacts
+laravel_app/vendor/
+laravel_app/.env
+!laravel_app/.env.example
+laravel_app/storage/logs/*.log
+laravel_app/storage/framework/cache/*
+!laravel_app/storage/framework/cache/.gitignore
+!laravel_app/storage/framework/cache/data/
+laravel_app/storage/framework/cache/data/*
+!laravel_app/storage/framework/cache/data/.gitignore
+
+# Node / Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Byte-compiled / optimized / Python files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Vercel
+.vercel
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Scratch / Temporary / Runtime Logs & Drivers
+scratch/
+*.tmp
+*.log
+cp210x_driver/
+
+# Stock Master Data & Local Runtime Databases (upload via Excel in app)
+data stock/
+*.xlsx
+*.xls
+*.csv
+database/sample_items.json
+database/shared_db.json
+database/rak_maket.json
+frontend/database/sample_items.json
+laravel_app/public/database/sample_items.json
+laravel_app/database/database.sqlite
